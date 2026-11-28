@@ -1,12 +1,27 @@
 name: WakaTime Stats
 
+# Rewrites the block between <!--START_SECTION:waka--> and <!--END_SECTION:waka-->
+# in README.md with the last 7 days of coding activity.
+#
+# PAUSED until WakaTime is set up. To turn it on:
+#   1. Add the repository secret WAKATIME_API_KEY (https://wakatime.com/settings/api-key).
+#   2. Add this section back to README.md:
+#        ## ⏱️ This week in code
+#        <!--START_SECTION:waka-->
+#        <!--END_SECTION:waka-->
+#   3. Uncomment the schedule below.
+
 on:
-  schedule:
-    - cron: "0 1 * * *"
+  # schedule:
+  #   - cron: "0 1 * * *" # daily at 04:00 Nairobi time
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: wakatime
+  cancel-in-progress: true
 
 jobs:
   update-readme:
@@ -15,11 +30,13 @@ jobs:
     steps:
       - uses: athul/waka-readme@master
         with:
-          # Your WakaTime API key stored as the repo secret WAKATIME_API_KEY
           WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
-          SHOW_TITLE: false
           SECTION_NAME: waka
+          SHOW_TITLE: true
           TIME_RANGE: last_7_days
           SHOW_TIME: true
+          SHOW_TOTAL: true
           SHOW_MASKED_TIME: false
+          STOP_AT_OTHER: true
           LANG_COUNT: 6
+          COMMIT_MESSAGE: "chore(wakatime): update coding stats"
